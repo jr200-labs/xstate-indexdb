@@ -1,38 +1,39 @@
-# xstate-indexdb
+# @jr200-labs/xstate-indexdb
 
-A browser IndexedDB connection manager. It shares an open request across
-concurrent callers and reopens a browser-terminated connection on demand.
-XState tracks the connection lifecycle. IndexedDB schedules the transactions.
+A browser IndexedDB connection manager with an XState lifecycle. Concurrent
+operations share an open request. If the browser closes the connection, the
+next operation can reopen it and use the existing records.
 
-```ts
-import {createIndexedDb} from "@jr200-labs/xstate-indexdb";
-
-const notes = createIndexedDb({
-  name: "notes",
-  version: 1,
-  upgrade(database) {
-    database.createObjectStore("notes");
-  },
-});
-
-const title = await notes.transaction<string>("notes", "readonly", (tx, result) => {
-  const request = tx.objectStore("notes").get("title");
-  request.onsuccess = () => result(request.result);
-});
+```sh
+pnpm add @jr200-labs/xstate-indexdb
 ```
 
-Set up requests synchronously inside the transaction callback. Use IndexedDB
-request handlers to schedule dependent requests. The returned promise settles on
-transaction completion or abort. If IndexedDB rejects transaction creation on
-a closed handle, the manager tries once on a fresh handle before calling your
-callback. A transaction that has started is never replayed.
+- [Getting started](docs/getting-started.qmd)
+- [Connection states and transaction guarantees](docs/reference.qmd)
+- [Interactive recovery demo](docs/demo.qmd)
 
-`getState()` and `subscribe(listener)` expose connection state. A blocked
-upgrade leaves one native open request pending, and operations report a typed
-error until it finishes. If another tab requests a schema change, this manager
-closes its handle and reports `reloadRequired`. Dispose the manager when its
-owning view or application ends. Disposing closes connections without deleting
-records.
+## Development
 
-Run `pnpm install --frozen-lockfile`, `pnpm test`, and `pnpm build`. After a
-successful build, `npm pack` produces the archive for internal consumers.
+Use the Node.js version in `.node-version` and the pnpm version in
+`package.json`. Install Cocogitto for the shared Conventional Commits hook.
+
+```sh
+pnpm install --frozen-lockfile
+make sync-shared
+make check
+pnpm demo:dev
+pnpm docs:build
+```
+
+The demo runs in the browser with real IndexedDB. Quarto builds the same demo
+into the documentation site. Husky formats staged source files and runs lint
+and tests. Its commit-message hook delegates to the canonical GAT hook.
+Run `pnpm run prepare` after a direct shared sync to re-enable Husky.
+
+## Publishing
+
+GAT's Release Please workflow opens release PRs. Merging a release PR triggers
+the shared npm publisher. The repository needs access to the org's npm publish
+secret. The GitHub repository can stay private while publishing the compiled npm
+package. The shared Quarto workflow builds and publishes the documentation and
+demo via the repository's Pages configuration.

@@ -1,0 +1,7 @@
+---
+title: xstate-indexdb
+---
+
+Manage the lifecycle of a browser IndexedDB connection with XState. Concurrent callers share an open request. If the browser closes the connection, a later transaction can reopen it and read the same records.
+
+Start with [Getting started](getting-started.qmd), see the [connection and transaction contract](reference.qmd), or try the [interactive demo](demo.qmd).

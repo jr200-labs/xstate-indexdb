@@ -1,7 +1,6 @@
 {
   "name": "@jr200-labs/xstate-indexdb",
   "version": "0.1.0",
-  "private": true,
   "description": "Recoverable browser IndexedDB connections managed by XState",
   "license": "UNLICENSED",
   "type": "module",
@@ -16,17 +15,39 @@
       "import": "./dist/index.js"
     }
   },
-  "files": ["dist", "LICENSE"],
+  "files": [
+    "dist",
+    "LICENSE"
+  ],
   "scripts": {
     "build": "tsc",
-    "lint": "tsc --noEmit",
-    "test": "node --test test/*.test.ts"
+    "lint": "eslint . && pnpm typecheck",
+    "test": "pnpm build && node --test tests/*.test.ts",
+    "typecheck": "tsc --noEmit && pnpm --filter @jr200-labs/xstate-indexdb-react-test typecheck",
+    "test:run": "pnpm test",
+    "format": "prettier --write .",
+    "demo:dev": "pnpm build && pnpm --dir docs/demo dev",
+    "demo:build": "pnpm build && pnpm --dir docs/demo build",
+    "docs:build": "quarto render docs",
+    "prepack": "pnpm build",
+    "prepare": "node scripts/install-hooks.mjs"
   },
   "dependencies": {
     "xstate": "^5.33.4"
   },
   "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "eslint": "^10.14.0",
     "fake-indexeddb": "^6.2.8",
-    "typescript": "^7.0.2"
+    "globals": "^17.14.0",
+    "husky-hooks": "npm:husky@^9.1.7",
+    "lint-staged": "^16.2.0",
+    "prettier": "^3.9.10",
+    "syncpack": "^15.3.4",
+    "typescript": "^6.0.3",
+    "typescript-eslint": "^8.72.1"
+  },
+  "publishConfig": {
+    "access": "public"
   }
 }

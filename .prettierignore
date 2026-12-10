@@ -1,0 +1,10 @@
+.shared/
+.github/
+.githooks/
+docs/.quarto/
+docs/_site/
+docs/demo-assets/
+pnpm-lock.yaml
+release-please-config.json
+.syncpackrc.yaml
+.pre-commit-config.yaml

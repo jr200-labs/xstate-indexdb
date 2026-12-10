@@ -1,0 +1,26 @@
+project:
+  type: website
+  output-dir: _site
+  render:
+    - '*.qmd'
+  pre-render:
+    - bash scripts/build-demo.sh
+  resources:
+    - demo-assets/**
+website:
+  title: xstate-indexdb
+  navbar:
+    left:
+      - href: index.qmd
+        text: Overview
+      - href: getting-started.qmd
+        text: Getting started
+      - href: reference.qmd
+        text: Reference
+      - href: demo.qmd
+        text: Live demo
+format:
+  html:
+    theme: cosmo
+    toc: true
+    code-copy: true

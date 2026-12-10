@@ -1,0 +1,72 @@
+:root {
+  font-family: system-ui, sans-serif;
+  color: #192e33;
+  background: #edf4f2;
+}
+
+body {
+  margin: 0;
+  padding: clamp(1rem, 5vw, 3rem);
+}
+main {
+  max-width: 46rem;
+  margin: auto;
+}
+h1 {
+  margin: 0 0 0.6rem;
+  font-size: clamp(1.5rem, 4vw, 2.4rem);
+}
+header p {
+  margin: 0 0 1.5rem;
+}
+.state,
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+.state {
+  margin-bottom: 1.4rem;
+}
+.state span {
+  background: #dcebe6;
+  border-radius: 0.45rem;
+  padding: 0.45rem 0.7rem;
+}
+.state strong {
+  margin-inline-start: 0.35rem;
+}
+label {
+  font-weight: 650;
+}
+textarea {
+  box-sizing: border-box;
+  margin: 0.4rem 0 0.75rem;
+  width: 100%;
+  font: inherit;
+  border: 1px solid #79938d;
+  border-radius: 0.45rem;
+  padding: 0.65rem;
+}
+button {
+  font: inherit;
+  color: #fff;
+  background: #126453;
+  border: 0;
+  border-radius: 0.45rem;
+  padding: 0.6rem 0.8rem;
+}
+button:disabled {
+  opacity: 0.55;
+}
+button:focus-visible {
+  outline: 3px solid #172e33;
+  outline-offset: 3px;
+}
+ol {
+  padding-inline-start: 1.3rem;
+}
+li {
+  margin-block: 0.45rem;
+  overflow-wrap: anywhere;
+}
