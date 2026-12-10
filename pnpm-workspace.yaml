@@ -1,0 +1,6 @@
+packages:
+  - '.'
+  - 'docs/demo'
+allowBuilds:
+  esbuild: true
+minimumReleaseAge: 0

@@ -1,0 +1,11 @@
+---
+title: Live demo
+page-layout: full
+toc: false
+---
+
+Save a note, close the connection, then read the note three times in parallel. The reads share one new connection and return the saved value. [Open full screen](demo-assets/index.html).
+
+```{=html}
+<iframe src="demo-assets/index.html" title="Interactive IndexedDB recovery demo" style="width:100%;min-height:610px;border:0"></iframe>
+```

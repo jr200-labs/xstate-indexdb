@@ -1,0 +1,13 @@
+node_modules/
+dist/
+*.tgz
+coverage/
+.husky/_/
+.shared/
+!.shared/
+.shared/*
+!.shared/cleanup-actions-artifacts.py
+!.shared/cleanup-release-assets.py
+docs/_site/
+docs/.quarto/
+docs/demo-assets/

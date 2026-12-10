@@ -1,0 +1,32 @@
+---
+title: Getting started
+---
+
+```sh
+pnpm add @jr200-labs/xstate-indexdb
+```
+
+Create one manager per database in the shared code that owns its schema. The database opens when the first transaction needs it.
+
+```ts
+import { createIndexedDb } from '@jr200-labs/xstate-indexdb'
+
+const notes = createIndexedDb({
+  name: 'notes',
+  version: 1,
+  upgrade(db) {
+    db.createObjectStore('notes')
+  },
+})
+
+await notes.transaction('notes', 'readwrite', (tx) => {
+  tx.objectStore('notes').put('Remember this', 'draft')
+})
+
+const draft = await notes.transaction<string>('notes', 'readonly', (tx, result) => {
+  const read = tx.objectStore('notes').get('draft')
+  read.onsuccess = () => result(read.result)
+})
+```
+
+Call `dispose()` when the application stops using the manager. Opening and closing a connection preserves the existing data.

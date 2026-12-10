@@ -1,0 +1,7 @@
+ref: shared-v0.1.123
+workflows:
+  - hygiene
+  - node
+  - release
+  - npm-package
+  - quarto-docs
