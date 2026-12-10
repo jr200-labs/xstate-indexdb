@@ -37,3 +37,7 @@ the shared npm publisher. The repository needs access to the org's npm publish
 secret. The GitHub repository can stay private while publishing the compiled npm
 package. The shared Quarto workflow builds and publishes the documentation and
 demo via the repository's Pages configuration.
+
+## License
+
+[MIT](LICENSE).
