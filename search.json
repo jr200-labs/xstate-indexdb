@@ -1,0 +1,30 @@
+[
+  {
+    "objectID": "reference.html",
+    "href": "reference.html",
+    "title": "Connection and transaction reference",
+    "section": "",
+    "text": "State\nMeaning\n\n\n\n\nidle\nThe next transaction opens the database.\n\n\nopening\nConcurrent callers share the current open request.\n\n\nready\nIndexedDB can start transactions.\n\n\nblocked\nAnother tab must release its handle before the pending upgrade can continue.\n\n\nfailed\nThe open request failed. The next operation can try again.\n\n\nreloadRequired\nThe database version changed. Reload the application before accessing it again.\n\n\ndisposed\nThe manager has closed and rejects future operations.\n\n\n\nUse getState() to read the current state or subscribe(listener) to watch transitions. Use the optional factory to inject an IndexedDB implementation in tests.\nSchedule IndexedDB requests synchronously in the callback or from an IndexedDB request handler. transaction() resolves only after commit. If a stale connection rejects transaction creation, the manager can retry once before calling your code. Once the callback runs, an abort rejects the operation and leaves the decision to retry with the caller.\nThe manager keeps its database handle private. An outbox can keep its own idempotency and acknowledgement rules while using the same connection lifecycle as a read-only cache."
+  },
+  {
+    "objectID": "getting-started.html",
+    "href": "getting-started.html",
+    "title": "Getting started",
+    "section": "",
+    "text": "pnpm add @jr200-labs/xstate-indexdb\nCreate one manager per database in the shared code that owns its schema. The database opens when the first transaction needs it.\nimport { createIndexedDb } from '@jr200-labs/xstate-indexdb'\n\nconst notes = createIndexedDb({\n  name: 'notes',\n  version: 1,\n  upgrade(db) {\n    db.createObjectStore('notes')\n  },\n})\n\nawait notes.transaction('notes', 'readwrite', (tx) =&gt; {\n  tx.objectStore('notes').put('Remember this', 'draft')\n})\n\nconst draft = await notes.transaction&lt;string&gt;('notes', 'readonly', (tx, result) =&gt; {\n  const read = tx.objectStore('notes').get('draft')\n  read.onsuccess = () =&gt; result(read.result)\n})\nCall dispose() when the application stops using the manager. Opening and closing a connection preserves the existing data."
+  },
+  {
+    "objectID": "demo.html",
+    "href": "demo.html",
+    "title": "Live demo",
+    "section": "",
+    "text": "Save a note, close the connection, then read the note three times in parallel. The reads share one new connection and return the saved value. Open full screen."
+  },
+  {
+    "objectID": "index.html",
+    "href": "index.html",
+    "title": "xstate-indexdb",
+    "section": "",
+    "text": "Manage the lifecycle of a browser IndexedDB connection with XState. Concurrent callers share an open request. If the browser closes the connection, a later transaction can reopen it and read the same records.\nStart with Getting started, see the connection and transaction contract, or try the interactive demo."
+  }
+]
