@@ -1,6 +1,6 @@
 {
   "name": "@jr200-labs/xstate-indexdb",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Recoverable browser IndexedDB connections managed by XState",
   "license": "MIT",
   "type": "module",
