@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.1.1](https://github.com/jr200-labs/xstate-indexdb/compare/v0.1.0...v0.1.1) (2026-12-10)
+
+
+### Bug Fixes
+
+* declare the MIT license ([6806abe](https://github.com/jr200-labs/xstate-indexdb/commit/6806abe9a1e374df386d05a3cdbdb24af071b4a2))
+* declare the MIT license ([34eda54](https://github.com/jr200-labs/xstate-indexdb/commit/34eda54bf15b7e9e1765ebe3c6f27b5b50522761))
+
 ## 0.1.0 (2026-12-10)
 
 
