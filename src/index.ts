@@ -3,11 +3,14 @@ import {
   IndexedDbConnectionError,
   type IndexedDbOptions,
   type IndexedDbState,
+  type IndexedDbTransactionOptions,
 } from './lib/types.js'
+import { indexedDbInterruptionReason } from './lib/interruption.js'
 import { connection } from './machines/connection.js'
 
 export { IndexedDbConnectionError } from './lib/types.js'
-export type { IndexedDbOptions, IndexedDbState } from './lib/types.js'
+export { indexedDbInterruptionReason } from './lib/interruption.js'
+export type { IndexedDbOptions, IndexedDbState, IndexedDbTransactionOptions } from './lib/types.js'
 
 export function createIndexedDb(options: IndexedDbOptions) {
   const actor = createActor(connection, { input: options })
@@ -38,32 +41,56 @@ export function createIndexedDb(options: IndexedDbOptions) {
     stores: string | string[],
     mode: 'readonly' | 'readwrite',
     work: (transaction: IDBTransaction, setResult: (value: T) => void) => void,
+    { retryOnInterruption = false, signal, onRetry }: IndexedDbTransactionOptions = {},
   ): Promise<T> {
-    const database = await getDatabase()
-    let tx: IDBTransaction
-    try {
-      tx = database.transaction(stores, mode)
-    } catch (error) {
-      // A close can race transaction creation. Only this step may be retried.
-      if (!(error instanceof DOMException) || error.name !== 'InvalidStateError') throw error
-      if (actor.getSnapshot().context.database === database) actor.send({ type: 'closed' })
-      tx = (await getDatabase()).transaction(stores, mode)
+    type Outcome = { value: T } | { error: DOMException }
+    const start = (database: IDBDatabase): Promise<Outcome> => {
+      const tx = database.transaction(stores, mode)
+      return new Promise((resolve, reject) => {
+        let value: T
+        tx.oncomplete = () => resolve({ value })
+        tx.onabort = () =>
+          resolve({
+            error: tx.error ?? new DOMException('IndexedDB transaction aborted', 'AbortError'),
+          })
+        try {
+          work(tx, (result) => {
+            value = result
+          })
+        } catch (error) {
+          // An exception from the caller is distinct from a browser abort.
+          reject(error)
+          tx.abort()
+        }
+      })
     }
-    return new Promise((resolve, reject) => {
-      let result: T
-      tx.oncomplete = () => resolve(result)
-      tx.onabort = () =>
-        reject(tx.error ?? new DOMException('IndexedDB transaction aborted', 'AbortError'))
+
+    const run = async (): Promise<Outcome> => {
+      signal?.throwIfAborted()
+      const database = await getDatabase()
+      signal?.throwIfAborted()
       try {
-        work(tx, (value) => {
-          result = value
-        })
+        // Start the transaction and schedule the caller's requests in the same turn.
+        return start(database)
       } catch (error) {
-        reject(error)
-        tx.abort()
-        return
+        // A close can race transaction creation before any caller work runs.
+        if (!(error instanceof DOMException) || error.name !== 'InvalidStateError') throw error
+        if (actor.getSnapshot().context.database === database) actor.send({ type: 'closed' })
+        const reopened = await getDatabase()
+        signal?.throwIfAborted()
+        return start(reopened)
       }
-    })
+    }
+
+    const first = await run()
+    if ('value' in first) return first.value
+    if (!retryOnInterruption || !indexedDbInterruptionReason(first.error)) throw first.error
+
+    signal?.throwIfAborted()
+    onRetry?.(first.error)
+    const second = await run()
+    if ('error' in second) throw second.error
+    return second.value
   }
 
   return {

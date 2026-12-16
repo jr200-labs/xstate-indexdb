@@ -134,3 +134,91 @@ test('disposing rejects further transactions without opening the database', asyn
   await assert.rejects(read(), { name: 'IndexedDbConnectionError', state: 'disposed' })
   assert.equal(opens(), 0)
 })
+
+const lostTransaction = () =>
+  new DOMException(
+    'Attempt to delete range from database without an in-progress transaction',
+    'UnknownError',
+  )
+
+function abortAfterWrite(tx: IDBTransaction, value: string, error: DOMException) {
+  const request = tx.objectStore('notes').put(value, 'draft')
+  request.onsuccess = () => {
+    Object.defineProperty(tx, 'error', { value: error })
+    tx.abort()
+  }
+}
+
+test('opted-in writes retry a confirmed browser abort in a fresh transaction', async (t) => {
+  const { store, write, read } = fixture()
+  t.after(store.dispose)
+  await write('saved draft')
+  const txs: IDBTransaction[] = []
+  const error = lostTransaction()
+  const retry: DOMException[] = []
+  const result = await store.transaction<string>(
+    'notes',
+    'readwrite',
+    (tx, resolve) => {
+      txs.push(tx)
+      if (txs.length === 1) {
+        abortAfterWrite(tx, 'rolled back', error)
+        resolve('discarded')
+      } else {
+        const notes = tx.objectStore('notes')
+        const current = notes.get('draft')
+        current.onsuccess = () => {
+          assert.equal(current.result, 'saved draft')
+          notes.put('recovered draft', 'draft')
+          resolve('committed')
+        }
+      }
+    },
+    { retryOnInterruption: true, onRetry: (error) => retry.push(error) },
+  )
+  assert.equal(txs.length, 2)
+  assert.notEqual(txs[0], txs[1])
+  assert.deepEqual(retry, [error])
+  assert.equal(result, 'committed')
+  assert.equal(await read(), 'recovered draft')
+})
+
+for (const scenario of ['default', 'repeated', 'cancelled', 'quota', 'callback'] as const) {
+  test(`write recovery respects ${scenario} failure semantics`, async (t) => {
+    const { store, write, read } = fixture()
+    t.after(store.dispose)
+    await write('saved draft')
+    const controller = new AbortController()
+    const error =
+      scenario === 'quota'
+        ? new DOMException('Storage quota exceeded', 'QuotaExceededError')
+        : lostTransaction()
+    let attempts = 0
+    let retries = 0
+    await assert.rejects(
+      store.transaction(
+        'notes',
+        'readwrite',
+        (tx) => {
+          attempts++
+          if (scenario === 'callback') throw error
+          abortAfterWrite(tx, 'rolled back', error)
+        },
+        scenario === 'default'
+          ? undefined
+          : {
+              retryOnInterruption: true,
+              signal: controller.signal,
+              onRetry() {
+                retries++
+                if (scenario === 'cancelled') controller.abort()
+              },
+            },
+      ),
+      scenario === 'cancelled' ? { name: 'AbortError' } : error,
+    )
+    assert.equal(attempts, scenario === 'repeated' ? 2 : 1)
+    assert.equal(retries, scenario === 'repeated' || scenario === 'cancelled' ? 1 : 0)
+    assert.equal(await read(), 'saved draft')
+  })
+}

@@ -14,6 +14,16 @@ title: Connection and transaction reference
 
 Use `getState()` to read the current state or `subscribe(listener)` to watch transitions. Use the optional `factory` to inject an IndexedDB implementation in tests.
 
-Schedule IndexedDB requests synchronously in the callback or from an IndexedDB request handler. `transaction()` resolves only after commit. If a stale connection rejects transaction creation, the manager can retry once before calling your code. Once the callback runs, an abort rejects the operation and leaves the decision to retry with the caller.
+Schedule IndexedDB requests synchronously in the callback or from an IndexedDB request handler. `transaction()` resolves only after commit. If a stale connection rejects transaction creation, the manager can retry once before calling your code. Once the callback runs, an abort normally rejects the operation.
+
+Pass `{ retryOnInterruption: true }` as the fourth argument to retry a recognized browser interruption once, after IndexedDB confirms the first transaction aborted. The manager opens a fresh transaction and runs the callback again. Use this option for callbacks that schedule database requests and compute a result. Keep network calls, notifications, and other side effects outside the callback. Recheck record versions or checkpoints inside each attempt.
+
+```ts
+await db.transaction('notes', 'readwrite', (tx) => {
+  tx.objectStore('notes').put(note, note.id)
+}, { retryOnInterruption: true, signal })
+```
+
+The optional `onRetry(error)` callback receives the first abort before the retry. Use `indexedDbInterruptionReason(error)` to classify the browser error in application diagnostics. A second failure propagates to the caller. Quota errors, explicit aborts, and exceptions thrown by the transaction callback propagate on the first attempt. A supplied `signal` gates transaction starts and retries. Once the callback starts, its transaction can finish.
 
 The manager keeps its database handle private. An outbox can keep its own idempotency and acknowledgement rules while using the same connection lifecycle as a read-only cache.
