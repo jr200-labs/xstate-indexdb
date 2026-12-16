@@ -5,6 +5,15 @@ export interface IndexedDbOptions {
   factory?: IDBFactory
 }
 
+export interface IndexedDbTransactionOptions {
+  /** Retry once after a recognized browser interruption rolls back the transaction. */
+  retryOnInterruption?: boolean
+  /** Prevent a new attempt after cancellation. An attempt already running can finish. */
+  signal?: AbortSignal
+  /** Receives the first abort just before a retry. Runs outside the transaction. */
+  onRetry?: (error: DOMException) => void
+}
+
 export type ConnectionEvent =
   | { type: 'open' | 'closed' | 'blocked' | 'versionChanged' | 'dispose' }
   | { type: 'opened'; database: IDBDatabase }
