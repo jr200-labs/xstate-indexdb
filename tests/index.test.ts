@@ -222,3 +222,57 @@ for (const scenario of ['default', 'repeated', 'cancelled', 'quota', 'callback']
     assert.equal(await read(), 'saved draft')
   })
 }
+
+test('cancelling an open wait does not cancel a concurrent caller', async (t) => {
+  const { store, factory, opens } = fixture()
+  t.after(store.dispose)
+  const open = factory.open.bind(factory)
+  let release!: () => void
+  factory.open = (name, version) => {
+    const delayed = {} as IDBOpenDBRequest
+    release = () => {
+      const request = open(name, version)
+      for (const key of ['onblocked', 'onupgradeneeded', 'onerror', 'onsuccess'] as const) {
+        request.addEventListener(key.slice(2), (event) => {
+          Object.defineProperties(delayed, {
+            result: { configurable: true, get: () => request.result },
+            error: { configurable: true, get: () => request.error },
+            transaction: { configurable: true, get: () => request.transaction },
+          })
+          delayed[key]?.call(delayed, event as IDBVersionChangeEvent)
+        })
+      }
+    }
+    return delayed
+  }
+  const controller = new AbortController()
+  const cancelled = store.transaction(
+    'notes',
+    'readonly',
+    () => assert.fail('cancelled callback'),
+    {
+      signal: controller.signal,
+    },
+  )
+  const successful = store.transaction<string>('notes', 'readonly', (_, result) => result('opened'))
+  controller.abort()
+  // Keeping the open held proves the wait settles before the browser finishes opening.
+  let timeout: ReturnType<typeof setTimeout> | undefined
+  try {
+    await assert.rejects(
+      Promise.race([
+        cancelled,
+        new Promise((_, reject) => {
+          timeout = setTimeout(() => reject(new Error('Cancelled caller is still waiting')), 100)
+        }),
+      ]),
+      { name: 'AbortError' },
+    )
+  } finally {
+    clearTimeout(timeout)
+    release()
+    await Promise.allSettled([cancelled, successful])
+  }
+  assert.equal(await successful, 'opened')
+  assert.equal(opens(), 1)
+})

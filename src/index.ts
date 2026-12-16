@@ -21,14 +21,18 @@ export function createIndexedDb(options: IndexedDbOptions) {
     return typeof value === 'string' ? value : value.connected
   }
 
-  async function getDatabase(): Promise<IDBDatabase> {
+  async function getDatabase(signal?: AbortSignal): Promise<IDBDatabase> {
     // Waiters share one native open request. After a failed attempt, the next
     // call may try again. A version change requires newer caller code.
     actor.send({ type: 'open' })
-    const snapshot = await waitFor(actor, (current) => {
-      const value = state(current)
-      return value !== 'opening' && value !== 'idle'
-    })
+    const snapshot = await waitFor(
+      actor,
+      (current) => {
+        const value = state(current)
+        return value !== 'opening' && value !== 'idle'
+      },
+      { signal },
+    )
     const value = state(snapshot)
     if (value === 'ready') return snapshot.context.database!
     if (value === 'blocked' || value === 'reloadRequired' || value === 'disposed') {
@@ -67,7 +71,7 @@ export function createIndexedDb(options: IndexedDbOptions) {
 
     const run = async (): Promise<Outcome> => {
       signal?.throwIfAborted()
-      const database = await getDatabase()
+      const database = await getDatabase(signal)
       signal?.throwIfAborted()
       try {
         // Start the transaction and schedule the caller's requests in the same turn.
@@ -76,7 +80,7 @@ export function createIndexedDb(options: IndexedDbOptions) {
         // A close can race transaction creation before any caller work runs.
         if (!(error instanceof DOMException) || error.name !== 'InvalidStateError') throw error
         if (actor.getSnapshot().context.database === database) actor.send({ type: 'closed' })
-        const reopened = await getDatabase()
+        const reopened = await getDatabase(signal)
         signal?.throwIfAborted()
         return start(reopened)
       }
