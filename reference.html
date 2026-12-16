@@ -81,7 +81,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <link href="site_libs/quarto-html/quarto-syntax-highlighting-63b5708e65d6cd79cd7618c58d0c21e7.css" rel="stylesheet" id="quarto-text-highlighting-styles">
 <script src="site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="site_libs/bootstrap/bootstrap-45685a071a8e43491ae7fdae2d750d0e.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<link href="site_libs/bootstrap/bootstrap-571acde573a3a9828925b70c56ca5ce3.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
 <script id="quarto-search-options" type="application/json">{
   "location": "navbar",
   "copy-button": false,
@@ -230,7 +230,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="sourceCode ts code-with-copy"><code class="sourceCode typescript"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="cf">await</span> db<span class="op">.</span><span class="fu">transaction</span>(<span class="st">'notes'</span><span class="op">,</span> <span class="st">'readwrite'</span><span class="op">,</span> (tx) <span class="kw">=&gt;</span> {</span>
 <span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a>  tx<span class="op">.</span><span class="fu">objectStore</span>(<span class="st">'notes'</span>)<span class="op">.</span><span class="fu">put</span>(note<span class="op">,</span> note<span class="op">.</span><span class="at">id</span>)</span>
 <span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a>}<span class="op">,</span> { retryOnInterruption<span class="op">:</span> <span class="kw">true</span><span class="op">,</span> signal })</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-<p>The optional <code>onRetry(error)</code> callback receives the first abort before the retry. Use <code>indexedDbInterruptionReason(error)</code> to classify the browser error in application diagnostics. A second failure propagates to the caller. Quota errors, explicit aborts, and exceptions thrown by the transaction callback propagate on the first attempt. A supplied <code>signal</code> gates transaction starts and retries. Once the callback starts, its transaction can finish.</p>
+<p>The optional <code>onRetry(error)</code> callback receives the first abort before the retry. Use <code>indexedDbInterruptionReason(error)</code> to classify the browser error in application diagnostics. A second failure propagates to the caller. Quota errors, explicit aborts, and exceptions thrown by the transaction callback propagate on the first attempt. A supplied <code>signal</code> cancels the caller’s wait for a connection and gates transaction starts and retries. Other callers can continue waiting for the same connection. Once the callback starts, its transaction can finish.</p>
 <p>The manager keeps its database handle private. An outbox can keep its own idempotency and acknowledgement rules while using the same connection lifecycle as a read-only cache.</p>
 
 
