@@ -1,5 +1,19 @@
 # Changelog
 
+## [0.1.1](https://github.com/jr200-labs/xstate-indexdb/compare/v0.1.0...v0.1.1) (2026-12-16)
+
+
+### Features
+
+* recover opted-in IndexedDB transactions after browser interruption ([9153da3](https://github.com/jr200-labs/xstate-indexdb/commit/9153da34aec21a1b30164072f5ca1374dfbb8456))
+* recover opted-in IndexedDB transactions after browser interruption ([8688ffb](https://github.com/jr200-labs/xstate-indexdb/commit/8688ffb70d033320c44019ee1fc3585b689121d9))
+
+
+### Bug Fixes
+
+* declare the MIT license ([6806abe](https://github.com/jr200-labs/xstate-indexdb/commit/6806abe9a1e374df386d05a3cdbdb24af071b4a2))
+* declare the MIT license ([34eda54](https://github.com/jr200-labs/xstate-indexdb/commit/34eda54bf15b7e9e1765ebe3c6f27b5b50522761))
+
 ## 0.1.0 (2026-12-10)
 
 
