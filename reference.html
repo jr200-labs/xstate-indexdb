@@ -26,6 +26,41 @@ ul.task-list li input[type="checkbox"] {
   margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
   vertical-align: middle;
 }
+/* CSS for syntax highlighting */
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
 </style>
 
 
@@ -46,7 +81,7 @@ ul.task-list li input[type="checkbox"] {
 <link href="site_libs/quarto-html/quarto-syntax-highlighting-63b5708e65d6cd79cd7618c58d0c21e7.css" rel="stylesheet" id="quarto-text-highlighting-styles">
 <script src="site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="site_libs/bootstrap/bootstrap-571acde573a3a9828925b70c56ca5ce3.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<link href="site_libs/bootstrap/bootstrap-45685a071a8e43491ae7fdae2d750d0e.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
 <script id="quarto-search-options" type="application/json">{
   "location": "navbar",
   "copy-button": false,
@@ -190,7 +225,12 @@ ul.task-list li input[type="checkbox"] {
 </tbody>
 </table>
 <p>Use <code>getState()</code> to read the current state or <code>subscribe(listener)</code> to watch transitions. Use the optional <code>factory</code> to inject an IndexedDB implementation in tests.</p>
-<p>Schedule IndexedDB requests synchronously in the callback or from an IndexedDB request handler. <code>transaction()</code> resolves only after commit. If a stale connection rejects transaction creation, the manager can retry once before calling your code. Once the callback runs, an abort rejects the operation and leaves the decision to retry with the caller.</p>
+<p>Schedule IndexedDB requests synchronously in the callback or from an IndexedDB request handler. <code>transaction()</code> resolves only after commit. If a stale connection rejects transaction creation, the manager can retry once before calling your code. Once the callback runs, an abort normally rejects the operation.</p>
+<p>Pass <code>{ retryOnInterruption: true }</code> as the fourth argument to retry a recognized browser interruption once, after IndexedDB confirms the first transaction aborted. The manager opens a fresh transaction and runs the callback again. Use this option for callbacks that schedule database requests and compute a result. Keep network calls, notifications, and other side effects outside the callback. Recheck record versions or checkpoints inside each attempt.</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="sourceCode ts code-with-copy"><code class="sourceCode typescript"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="cf">await</span> db<span class="op">.</span><span class="fu">transaction</span>(<span class="st">'notes'</span><span class="op">,</span> <span class="st">'readwrite'</span><span class="op">,</span> (tx) <span class="kw">=&gt;</span> {</span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a>  tx<span class="op">.</span><span class="fu">objectStore</span>(<span class="st">'notes'</span>)<span class="op">.</span><span class="fu">put</span>(note<span class="op">,</span> note<span class="op">.</span><span class="at">id</span>)</span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a>}<span class="op">,</span> { retryOnInterruption<span class="op">:</span> <span class="kw">true</span><span class="op">,</span> signal })</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>The optional <code>onRetry(error)</code> callback receives the first abort before the retry. Use <code>indexedDbInterruptionReason(error)</code> to classify the browser error in application diagnostics. A second failure propagates to the caller. Quota errors, explicit aborts, and exceptions thrown by the transaction callback propagate on the first attempt. A supplied <code>signal</code> gates transaction starts and retries. Once the callback starts, its transaction can finish.</p>
 <p>The manager keeps its database handle private. An outbox can keep its own idempotency and acknowledgement rules while using the same connection lifecycle as a read-only cache.</p>
 
 
