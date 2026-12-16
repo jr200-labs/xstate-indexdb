@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.1.2](https://github.com/jr200-labs/xstate-indexdb/compare/v0.1.1...v0.1.2) (2026-12-16)
+
+
+### Bug Fixes
+
+* cancel callers waiting for an IndexedDB connection ([33c0856](https://github.com/jr200-labs/xstate-indexdb/commit/33c0856459ac4b694e816fc3c0c798ae22a6bc8d))
+* cancel callers waiting for an IndexedDB connection ([59b36ff](https://github.com/jr200-labs/xstate-indexdb/commit/59b36ffb6fe8a14faff35603c48a5b3631bb0aad))
+
 ## [0.1.1](https://github.com/jr200-labs/xstate-indexdb/compare/v0.1.0...v0.1.1) (2026-12-16)
 
 
