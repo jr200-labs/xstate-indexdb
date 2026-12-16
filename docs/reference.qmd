@@ -24,6 +24,6 @@ await db.transaction('notes', 'readwrite', (tx) => {
 }, { retryOnInterruption: true, signal })
 ```
 
-The optional `onRetry(error)` callback receives the first abort before the retry. Use `indexedDbInterruptionReason(error)` to classify the browser error in application diagnostics. A second failure propagates to the caller. Quota errors, explicit aborts, and exceptions thrown by the transaction callback propagate on the first attempt. A supplied `signal` gates transaction starts and retries. Once the callback starts, its transaction can finish.
+The optional `onRetry(error)` callback receives the first abort before the retry. Use `indexedDbInterruptionReason(error)` to classify the browser error in application diagnostics. A second failure propagates to the caller. Quota errors, explicit aborts, and exceptions thrown by the transaction callback propagate on the first attempt. A supplied `signal` cancels the caller’s wait for a connection and gates transaction starts and retries. Other callers can continue waiting for the same connection. Once the callback starts, its transaction can finish.
 
 The manager keeps its database handle private. An outbox can keep its own idempotency and acknowledgement rules while using the same connection lifecycle as a read-only cache.
