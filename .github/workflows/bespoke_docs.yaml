@@ -12,11 +12,7 @@ jobs:
           persist-credentials: false
       - uses: actions/setup-node@v7
         with:
+          package-manager-cache: false
           node-version-file: .node-version
       - uses: quarto-dev/quarto-actions/setup@v2.2.0
       - run: quarto render docs
-      - uses: actions/upload-artifact@v7
-        with:
-          name: documentation-preview
-          path: docs/_site
-          retention-days: 5
