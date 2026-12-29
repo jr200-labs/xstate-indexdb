@@ -4,7 +4,7 @@
   "description": "Recoverable browser IndexedDB connections managed by XState",
   "license": "MIT",
   "type": "module",
-  "packageManager": "pnpm@12.26.0",
+  "packageManager": "pnpm@12.31.0",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/jr200-labs/xstate-indexdb.git"
@@ -33,19 +33,19 @@
     "prepare": "node scripts/install-hooks.mjs"
   },
   "dependencies": {
-    "xstate": "^5.33.4"
+    "xstate": "^5.33.5"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
-    "eslint": "^10.14.0",
-    "fake-indexeddb": "^6.2.8",
-    "globals": "^17.14.0",
+    "eslint": "^10.17.0",
+    "fake-indexeddb": "^6.2.9",
+    "globals": "^17.15.1",
     "husky-hooks": "npm:husky@^9.1.7",
-    "lint-staged": "^16.2.0",
-    "prettier": "^3.9.10",
-    "syncpack": "^15.3.4",
+    "lint-staged": "^16.4.0",
+    "prettier": "^3.10.3",
+    "syncpack": "^15.6.0",
     "typescript": "^6.0.3",
-    "typescript-eslint": "^8.72.1"
+    "typescript-eslint": "^8.79.0"
   },
   "publishConfig": {
     "access": "public"
